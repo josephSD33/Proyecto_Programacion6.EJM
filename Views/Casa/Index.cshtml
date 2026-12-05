@@ -32,10 +32,7 @@
 
                 <td>@(casa.Estado == true ? "Activa" : "Inactiva")</td>
                 <td>
-                    @if (casa.Estado == true)
-                    {
-                        @Html.ActionLink("Consultar", "Editar", "Casas", new { id = casa.Id_casa, }, null)
-                    }
+                    @Html.ActionLink("Consultar", "Editar", "Casa", new { id = casa.Id_casa, }, null)
                 </td>
             </tr>
         }

@@ -247,6 +247,8 @@
     <Content Include="Views\Casa\Index.cshtml" />
     <Content Include="Views\Casa\Crear.cshtml" />
     <Content Include="Views\Casa\Exito.cshtml" />
+    <Content Include="Views\Casa\Editar.cshtml" />
+    <Content Include="Views\Casa\NoModificable.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

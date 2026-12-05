@@ -1,0 +1,81 @@
+﻿@model DataModels.PviProyectoFinalDBStoredProcedures.SpReadCasaIdResult
+@{
+    ViewBag.Title = "Editar casas";
+}
+
+<h2>Editar</h2>
+
+<form method="post" id="formularioEditarCasa">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id_casa)
+
+    <div class="mb-3">
+        <label class="form-label" for="Nombre_casa">Casa</label>
+        @Html.TextBoxFor(m => m.Nombre_casa, new { @class = "form-control", @readonly = "readonly" })
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="Metros_cuadrados">Metros cuadrados</label>
+        @Html.TextBoxFor(m => m.Metros_cuadrados, new { @class = "form-control", @readonly = "readonly" })
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="Numero_habitaciones">Número de habitaciones</label>
+        @Html.TextBoxFor(m => m.Numero_habitaciones, new { @class = "form-control", type = "number", min = "1", max = "8" })
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="Numero_banos">Número de baños</label>
+        @Html.TextBoxFor(m => m.Numero_banos, new { @class = "form-control", type = "number", min = "1", max = "4" })
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="NombrePropietario">Cliente</label>
+        @Html.TextBoxFor(m => m.NombrePropietario, new { @class = "form-control", @readonly = "readonly" })
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="Fecha_construccion">Fecha de construcción</label>
+        @Html.TextBoxFor(m => m.Fecha_construccion, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", @readonly = "readonly" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+
+    <button type="submit" class="btn btn-danger cancel" formnovalidate
+            formaction="@Url.Action("Inactivar", "Casa")">
+        Inactivar
+    </button>
+
+    @Html.ActionLink("Regresar", "Index", "Casa", null, new { @class = "btn btn-secondary" })
+
+    <div class="text-danger" style="margin-top:10px">@ViewBag.Mensaje</div>
+</form>
+
+@section Scripts {
+
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script type="text/javascript">$("#formularioEditarCasa").validate({
+            errorElement: "div",
+            errorClass: "text-danger",
+            rules: {
+                Numero_habitaciones: { required: true, digits: true, min: 1, max: 8 },
+                Numero_banos: { required: true, digits: true, min: 1, max: 4 }
+            },
+            messages: {
+                Numero_habitaciones: {
+                    required: "El número de habitaciones es obligatorio.",
+                    digits: "Ingrese un número entero.",
+                    min: "Deben ser mayores a cero.",
+                    max: "No pueden ser más de 8."
+                },
+                Numero_banos: {
+                    required: "El número de baños es obligatorio.",
+                    digits: "Ingrese un número entero.",
+                    min: "Deben ser mayores a cero.",
+                    max: "No pueden ser más de 4."
+                }
+            }
+           });
+    </script>
+}

@@ -1,0 +1,12 @@
+﻿
+@{
+    ViewBag.Title = "Casa no modificable";
+}
+
+<h2>No Modificable</h2>
+
+<h2>No se puede modificar la casa</h2>
+
+<div class="alert alert-warning">@ViewBag.Mensaje</div>
+
+@Html.ActionLink("Volver a la lista de casas", "Index", "Casa", null, new { @class = "btn btn-primary" })

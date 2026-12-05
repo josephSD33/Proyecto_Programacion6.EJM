@@ -400,6 +400,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM dbo.Casas WHERE nombre_casa = LTRIM(RTRIM(@nombre)))
         THROW 50040, 'Ya existe una casa con ese nombre.', 1;
 
+
     IF @metros <= 0 OR @habitaciones NOT BETWEEN 1 AND 8 OR @banos NOT BETWEEN 1 AND 4
         THROW 50041, 'Los datos de la casa no son válidos.', 1;
 
@@ -876,5 +877,76 @@ BEGIN
     ORDER BY c.nombre_casa ASC;
 END
 GO
+---
+CREATE PROCEDURE dbo.sp_ReadCasaId
+    @id_casa INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT c.id_casa, c.nombre_casa, c.metros_cuadrados, c.numero_habitaciones,
+           c.numero_banos, c.id_persona, p.nombre + ' ' + p.apellido AS NombrePropietario,
+           c.fecha_construccion, c.estado
+    FROM dbo.Casas c
+    INNER JOIN dbo.Persona p ON c.id_persona = p.id_persona
+    WHERE c.id_casa = @id_casa;
+END
+GO
+--
+CREATE PROCEDURE dbo.sp_CasaCobrosPendientes
+    @id_casa INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT COUNT(DISTINCT co.id_cobro) AS Cantidad
+    FROM dbo.Cobros co
+    INNER JOIN dbo.DetalleCobro d ON co.id_cobro = d.id_cobro
+    INNER JOIN dbo.Servicios s ON d.id_servicio = s.id_servicio
+    WHERE co.id_casa = @id_casa
+      AND co.estado = 'Pendiente'
+      AND s.estado = 1;
+END
+GO
+--
 
-exec sp_readCasas;
+
+CREATE PROCEDURE dbo.sp_UpdateCasa
+    @id_casa INT,
+    @habitaciones INT,
+    @banos INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF @habitaciones NOT BETWEEN 1 AND 8 OR @banos NOT BETWEEN 1 AND 4
+        THROW 50041, 'Los datos de la casa no son válidos.', 1;
+
+    DECLARE @anno INT, @metros INT, @base DECIMAL(15, 2);
+
+    SELECT @anno = YEAR(fecha_construccion), @metros = metros_cuadrados
+    FROM dbo.Casas
+    WHERE id_casa = @id_casa;
+
+    SET @base = CASE
+        WHEN @anno BETWEEN 1970 AND 1989 THEN 20000000
+        WHEN @anno BETWEEN 1990 AND 2009 THEN 30000000
+        WHEN @anno BETWEEN 2010 AND 2029 THEN 40000000
+        ELSE 0 END;
+
+    UPDATE dbo.Casas
+    SET numero_habitaciones = @habitaciones,
+        numero_banos = @banos,
+        precio = @base + (@metros * 512) + (@habitaciones * 2000000) + (@banos * 500000)
+    WHERE id_casa = @id_casa;
+END
+GO
+--
+CREATE PROCEDURE dbo.sp_InactivarCasa
+    @id_casa INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.Casas
+    SET estado = 0
+    WHERE id_casa = @id_casa;
+END
+GO

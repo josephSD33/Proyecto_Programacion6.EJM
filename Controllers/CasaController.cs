@@ -42,7 +42,7 @@ namespace Proyecto_Programacion6.Controllers
             return View(lista);
         }
 
-    
+
         [HttpGet]
         public ActionResult Crear()
         {
@@ -54,7 +54,7 @@ namespace Proyecto_Programacion6.Controllers
             return View(new CasaModel());
         }
 
-        
+
         [HttpPost]
         public JsonResult RetornaDuenos()
         {
@@ -74,7 +74,7 @@ namespace Proyecto_Programacion6.Controllers
             }
         }
 
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Crear(CasaModel m)
@@ -88,7 +88,7 @@ namespace Proyecto_Programacion6.Controllers
             {
                 using (var db = new PviProyectoFinalDB("MyDatabase"))
                 {
-                    
+
                     db.SpInsertCasa(m.Nombre_casa, m.Metros_cuadrados, m.Numero_habitaciones,
                                     m.Numero_banos, m.NumeroPropietario, m.Fecha_construccion);
                 }
@@ -118,6 +118,113 @@ namespace Proyecto_Programacion6.Controllers
             }
 
             ViewBag.Mensaje = TempData["Exito"];
+            return View();
+        }
+
+        [HttpGet]
+        public ActionResult Editar(int? id)
+        {
+            if (!EsEmpleado())
+            {
+                return RedirectToAction("Gestionar", "Cobros");
+            }
+            if (id == null)
+            {
+                return RedirectToAction("Index");
+            }
+            SpReadCasaIdResult casa = null;
+            int pendientes = 0;
+
+            try
+            {
+                using (var db = new PviProyectoFinalDB("MyDatabase"))
+                {
+                    casa = db.SpReadCasaId(id).FirstOrDefault();
+                    if (casa != null)
+                    {
+                        pendientes = db.SpCasaCobrosPendientes(id).First().Cantidad ?? 0;
+                    }
+                }
+            }
+            catch
+            {
+                return RedirectToAction("Index");
+            }
+            if (casa.Estado != true)
+            {
+                TempData["Aviso"] = "La casa " + casa.Nombre_casa + " no se puede modificar debido a que esta inactiva";
+                return RedirectToAction("NoModificable");
+            }
+            if (pendientes > 0)
+            {
+                TempData["Aviso"] = "La casa " + casa.Nombre_casa + " no puede ser modificada debido a que existen cobros pendientes asociados a la casa.";
+                return RedirectToAction("NoModificable");
+            }
+
+            return View(casa);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Editar(SpReadCasaIdResult m)
+        {
+            if (!EsEmpleado())
+            {
+                return RedirectToAction("Gestionar", "Cobros");
+            }
+
+            try
+            {
+                using (var db = new PviProyectoFinalDB("MyDatabase"))
+                {
+                    db.SpUpdateCasa(m.Id_casa, m.Numero_habitaciones, m.Numero_banos);
+                }
+                TempData["Exito"] = "La casa se modificó correctamente.";
+                return RedirectToAction("Exito");
+            }
+            catch
+            {
+                ViewBag.Mensaje = "No se pudo modificar la casa";
+            }
+            return View(m);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Inactivar(int Id_casa)
+        {
+            if (!EsEmpleado())
+            {
+                return RedirectToAction("Gestionar", "Cobros");
+            }
+            try
+            {
+                using (var db = new PviProyectoFinalDB("MyDatabase"))
+                {
+                    db.SpInactivarCasa(Id_casa);
+                }
+                TempData["Exito"] = "La casa se inactivó correctamente.";
+                return RedirectToAction("Exito");
+            }
+            catch
+            {
+                TempData["Aviso"] = "No se pudo inactivar la casa.";
+                return RedirectToAction("NoModificable");
+            }
+        }
+        public ActionResult NoModificable()
+        {
+            if (!EsEmpleado())
+            {
+                return RedirectToAction("Gestionar", "Cobros");
+            }
+
+            if (TempData["Aviso"] == null)
+            {
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.Mensaje = TempData["Aviso"];
             return View();
         }
     }

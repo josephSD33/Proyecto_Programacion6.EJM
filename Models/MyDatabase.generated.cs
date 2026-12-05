@@ -339,6 +339,25 @@ namespace DataModels
 
 		#endregion
 
+		#region SpCasaCobrosPendientes
+
+		public static IEnumerable<SpCasaCobrosPendientesResult> SpCasaCobrosPendientes(this PviProyectoFinalDB dataConnection, int? @idCasa)
+		{
+			var parameters = new []
+			{
+				new DataParameter("@id_casa", @idCasa, LinqToDB.DataType.Int32)
+			};
+
+			return dataConnection.QueryProc<SpCasaCobrosPendientesResult>("[dbo].[sp_CasaCobrosPendientes]", parameters);
+		}
+
+		public partial class SpCasaCobrosPendientesResult
+		{
+			public int? Cantidad { get; set; }
+		}
+
+		#endregion
+
 		#region SpEliminarDetalleCobro
 
 		public static int SpEliminarDetalleCobro(this PviProyectoFinalDB dataConnection, int? @idCobro)
@@ -370,6 +389,20 @@ namespace DataModels
 		public partial class SpExisteCobroPendienteResult
 		{
 			public int? Cantidad { get; set; }
+		}
+
+		#endregion
+
+		#region SpInactivarCasa
+
+		public static int SpInactivarCasa(this PviProyectoFinalDB dataConnection, int? @idCasa)
+		{
+			var parameters = new []
+			{
+				new DataParameter("@id_casa", @idCasa, LinqToDB.DataType.Int32)
+			};
+
+			return dataConnection.ExecuteProc("[dbo].[sp_InactivarCasa]", parameters);
 		}
 
 		#endregion
@@ -731,6 +764,33 @@ namespace DataModels
 
 		#endregion
 
+		#region SpReadCasaId
+
+		public static IEnumerable<SpReadCasaIdResult> SpReadCasaId(this PviProyectoFinalDB dataConnection, int? @idCasa)
+		{
+			var parameters = new []
+			{
+				new DataParameter("@id_casa", @idCasa, LinqToDB.DataType.Int32)
+			};
+
+			return dataConnection.QueryProc<SpReadCasaIdResult>("[dbo].[sp_ReadCasaId]", parameters);
+		}
+
+		public partial class SpReadCasaIdResult
+		{
+			[Column("id_casa")            ] public int      Id_casa             { get; set; }
+			[Column("nombre_casa")        ] public string   Nombre_casa         { get; set; }
+			[Column("metros_cuadrados")   ] public int      Metros_cuadrados    { get; set; }
+			[Column("numero_habitaciones")] public int      Numero_habitaciones { get; set; }
+			[Column("numero_banos")       ] public int      Numero_banos        { get; set; }
+			[Column("id_persona")         ] public int      Id_persona          { get; set; }
+			                                public string   NombrePropietario   { get; set; }
+			[Column("fecha_construccion") ] public DateTime Fecha_construccion  { get; set; }
+			[Column("estado")             ] public bool     Estado              { get; set; }
+		}
+
+		#endregion
+
 		#region SpReadCasas
 
 		public static IEnumerable<SpReadCasasResult> SpReadCasas(this PviProyectoFinalDB dataConnection)
@@ -830,6 +890,22 @@ namespace DataModels
 			public string  Descripcion { get; set; }
 			public decimal Precio      { get; set; }
 			public string  Categoria   { get; set; }
+		}
+
+		#endregion
+
+		#region SpUpdateCasa
+
+		public static int SpUpdateCasa(this PviProyectoFinalDB dataConnection, int? @idCasa, int? @habitaciones, int? @banos)
+		{
+			var parameters = new []
+			{
+				new DataParameter("@id_casa",      @idCasa,       LinqToDB.DataType.Int32),
+				new DataParameter("@habitaciones", @habitaciones, LinqToDB.DataType.Int32),
+				new DataParameter("@banos",        @banos,        LinqToDB.DataType.Int32)
+			};
+
+			return dataConnection.ExecuteProc("[dbo].[sp_UpdateCasa]", parameters);
 		}
 
 		#endregion
