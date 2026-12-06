@@ -161,6 +161,9 @@ namespace Proyecto_Programacion6.Controllers
             if (mes < 1 || mes > 12 || anno < 2024 || anno > 2034)
                 return Json(new { ok = false, mensaje = "El mes o el año no es válido." });
 
+            if (!CobroHelper.PeriodoNoAnterior(mes.Value, anno.Value))
+                return Json(new { ok = false, mensaje = "No se pueden crear cobros de periodos anteriores al actual." });
+
             try
             {
                 using (var db = new PviProyectoFinalDB("MyDatabase"))
@@ -320,6 +323,8 @@ namespace Proyecto_Programacion6.Controllers
                     var cobro = db.SpObtenerCobroBase(id).FirstOrDefault();
                     string error = ValidarCobro(cobro);
                     if (error != null) return Volver(error);
+                    if (cobro.IdPersona == usuario)
+                        return Volver("No puede eliminar un cobro propio.");
 
                     using (var transaccion = db.BeginTransaction())
                     {

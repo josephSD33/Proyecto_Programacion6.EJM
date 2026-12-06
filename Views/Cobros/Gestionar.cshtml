@@ -1,5 +1,4 @@
-﻿
-@model List<DataModels.PviProyectoFinalDBStoredProcedures.SpListarCobrosResult>
+﻿@model List<DataModels.PviProyectoFinalDBStoredProcedures.SpListarCobrosResult>
 
 @{
     ViewBag.Title = ViewBag.Titulo;
@@ -79,6 +78,15 @@
 }
 
 
+@if (!esEmpleado)
+{
+    <div class="mb-3">
+        @Html.ActionLink(
+                 "Nuevo cobro", "Crear", "Cobros",
+                 null, new { @class = "btn btn-success" })
+    </div>
+}
+
 <table class="table table-bordered table-striped">
     <thead>
         <tr>
@@ -153,5 +161,3 @@
     });
     </script>
 }
-
-

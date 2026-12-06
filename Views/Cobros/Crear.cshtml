@@ -1,5 +1,4 @@
-﻿
-@using DataModels
+﻿@using DataModels
 
 @{
     ViewBag.Title = "Crear cobro";
@@ -23,11 +22,12 @@
         @Html.DropDownList(
                  "idPersona",
                  clientes,
-                 "Seleccione un cliente",
+                 esEmpleado ? "Seleccione un cliente" : null,
                  new
                  {
                      @class = "form-control",
-                     id = "idPersona"
+                     id = "idPersona",
+                     disabled = esEmpleado ? null : "disabled"
                  })
     </div>
 
@@ -45,7 +45,7 @@
         <select id="anno" class="form-control">
             <option value="">Seleccione un año</option>
 
-            @for (int a = 2024; a <= 2034; a++)
+            @for (int a = DateTime.Today.Year; a <= 2034; a++)
             {
                 <option value="@a">@a</option>
             }
@@ -99,8 +99,10 @@
     $(function () {
 
         cargarCasas();
+        filtrarPeriodo();
 
         $("#idPersona").change(cargarCasas);
+        $("#anno").change(filtrarPeriodo);
 
         $("#formulario").submit(function (e) {
 
@@ -110,6 +112,21 @@
         });
 
     });
+
+    // Deshabilita los meses anteriores al actual cuando el año seleccionado es el año actual.
+    function filtrarPeriodo() {
+
+    var anioActual = @DateTime.Today.Year;
+    var mesActual = @DateTime.Today.Month;
+    var anno = parseInt($("#anno").val(), 10);
+
+    $("#mes").html('<option value="">Seleccione un mes</option>');
+
+    for (var m = 1; m <= 12; m++) {
+        if (anno === anioActual && m < mesActual) continue;
+        $("#mes").append(new Option(m, m));
+    }
+}
 
     function cargarCasas() {
 

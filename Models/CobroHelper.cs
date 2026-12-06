@@ -14,6 +14,13 @@ namespace Proyecto_Programacion6.Models
             return anno > hoy.Year ||
                 (anno == hoy.Year && mes > hoy.Month);
         }
+        public static bool PeriodoNoAnterior(int mes, int anno)
+        {
+            DateTime hoy = DateTime.Today;
+
+            return anno > hoy.Year ||
+                (anno == hoy.Year && mes >= hoy.Month);
+        }
 
         public static bool TieneServicios(List<int> servicios)
         {
