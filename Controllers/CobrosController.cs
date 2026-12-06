@@ -52,28 +52,22 @@ namespace Proyecto_Programacion6.Controllers
             if (IdSesion() == null) return RedirectToAction("Index", "Authentication");
 
             bool esEmpleado = EsEmpleado();
-            var lista = new List<SpListarCobrosResult>();
 
-            try
+            if (esEmpleado)
             {
-                using (var db = new PviProyectoFinalDB("MyDatabase"))
+                try
                 {
-                    if (esEmpleado)
+                    using (var db = new PviProyectoFinalDB("MyDatabase"))
                     {
-                        lista = db.SpListarCobros(idCliente, mes, anno).ToList();
                         ViewBag.Clientes = new SelectList(
                             db.SpListarPersonasActivas().ToList(), "Id", "Nombre", idCliente);
                     }
-                    else
-                    {
-                        lista = db.SpListarCobros(IdSesion(), null, null).ToList();
-                    }
                 }
-            }
-            catch (Exception)
-            {
-                ViewBag.Mensaje = "Ocurrió un error al cargar los cobros.";
-                ViewBag.MensajeTipo = "danger";
+                catch (Exception)
+                {
+                    ViewBag.Mensaje = "Ocurrió un error al cargar los clientes.";
+                    ViewBag.MensajeTipo = "danger";
+                }
             }
 
             if (TempData["Mensaje"] != null && ViewBag.Mensaje == null)
@@ -85,7 +79,32 @@ namespace Proyecto_Programacion6.Controllers
             ViewBag.Titulo = esEmpleado ? "Gestionar cobros" : "Mis cobros";
             ViewBag.Mes = mes;
             ViewBag.Anno = anno;
-            return View(lista);
+            return View();
+        }
+
+        // Listado de cobros en JSON, consumido por AJAX desde la vista Gestionar.
+        [HttpGet]
+        public JsonResult Listar(int? idCliente, int? mes, int? anno)
+        {
+            if (IdSesion() == null)
+                return Json(new { ok = false, mensaje = "Su sesión ha expirado." }, JsonRequestBehavior.AllowGet);
+
+            try
+            {
+                using (var db = new PviProyectoFinalDB("MyDatabase"))
+                {
+                    var lista = EsEmpleado()
+                        ? db.SpListarCobros(idCliente, mes, anno).ToList()
+                        : db.SpListarCobros(IdSesion(), null, null).ToList();
+
+                    return Json(new { ok = true, data = lista }, JsonRequestBehavior.AllowGet);
+                }
+            }
+            catch (Exception)
+            {
+                return Json(new { ok = false, mensaje = "Ocurrió un error al cargar los cobros." },
+                    JsonRequestBehavior.AllowGet);
+            }
         }
 
         public ActionResult Detalle(int id)

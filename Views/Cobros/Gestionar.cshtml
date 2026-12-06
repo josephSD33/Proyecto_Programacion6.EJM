@@ -7,6 +7,12 @@
         .GetCultureInfo("es-CR").DateTimeFormat;
 }
 
+@section styles {
+    <link href="https://cdn.datatables.net/v/dt/dt-3.1.5/datatables.min.css" rel="stylesheet"
+          integrity="sha384-BkNxRC2lC7n6qjye+0bUktQgUv09620OrLKUlm2qxg4akzsxLvARc0NK/xM72p4n"
+          crossorigin="anonymous" />
+}
+
 <h2>@ViewBag.Titulo</h2>
 
 @if (ViewBag.Mensaje != null)
@@ -16,10 +22,10 @@
     </div>
 }
 
-
 @if (esEmpleado)
 {
-    using (Html.BeginForm("Gestionar", "Cobros", FormMethod.Get))
+    using (Html.BeginForm("Gestionar", "Cobros", FormMethod.Get,
+        new { id = "formFiltro" }))
     {
         <div class="row mb-3">
 
@@ -76,9 +82,7 @@
                  null, new { @class = "btn btn-success" })
     }
 }
-
-
-@if (!esEmpleado)
+else
 {
     <div class="mb-3">
         @Html.ActionLink(
@@ -87,7 +91,7 @@
     </div>
 }
 
-<table class="table table-bordered table-striped">
+<table class="table table-bordered table-striped" id="tablaCobros">
     <thead>
         <tr>
             <th># Cobro</th>
@@ -101,40 +105,34 @@
             <th>Acciones</th>
         </tr>
     </thead>
-    <tbody>
-        @foreach (var c in Model)
-        {
-            <tr>
-                <td>@c.IdCobro</td>
-                @if (esEmpleado)
-                {
-                    <td>@c.Cliente</td>
-                }
-                <td>@c.Casa</td>
-                <td>@c.Periodo</td>
-                <td>@c.Estado</td>
-                <td>
-                    <button type="button"
-                            class="btn btn-primary btnConsultar"
-                            data-id="@c.IdCobro">
-                        Consultar
-                    </button>
-                </td>
-            </tr>
-        }
-    </tbody>
+    <tbody></tbody>
 </table>
-
-@if (!Model.Any())
-{
-    <p>No hay cobros para mostrar.</p>
-}
 
 <div id="dialog" title="Detalle del cobro"></div>
 
 @section Scripts {
+    <script src="https://cdn.datatables.net/v/dt/dt-3.1.5/datatables.min.js"
+            integrity="sha384-D6ERqqf17HbKwUAF+hg2/NdL1b4WEE5JwfOwjoqMr4B0Z53P9xTZ1BiC0hQX4TiL"
+            crossorigin="anonymous"></script>
+
     <script>
     $(function () {
+
+        var esEmpleado = @(esEmpleado ? "true" : "false");
+
+        var tabla = $("#tablaCobros").DataTable({
+            data: [],
+            columnDefs: [{ orderable: false, targets: -1 }],
+            language: {
+                emptyTable: "No hay cobros para mostrar.",
+                zeroRecords: "No se encontraron cobros.",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ cobros",
+                infoEmpty: "Mostrando 0 a 0 de 0 cobros",
+                search: "Buscar:",
+                lengthMenu: "Mostrar _MENU_ registros",
+                paginate: { first: "Primero", last: "Último", next: "Siguiente", previous: "Anterior" }
+            }
+        });
 
         $("#dialog").dialog({
             autoOpen: false,
@@ -143,7 +141,12 @@
             maxHeight: $(window).height() - 60
         });
 
-        $(".btnConsultar").click(function () {
+        $("#formFiltro").submit(function (e) {
+            e.preventDefault();
+            cargarCobros();
+        });
+
+        $(document).on("click", ".btnConsultar", function () {
 
             $.get('@Url.Action("Detalle", "Cobros")',
                 { id: $(this).data("id") },
@@ -158,6 +161,60 @@
         $(document).on("click", "#btnCerrarDetalle", function () {
             $("#dialog").dialog("close");
         });
+
+        cargarCobros();
+
+        function cargarCobros() {
+
+            var datos = {
+                idCliente: $("select[name=idCliente]").val(),
+                mes: $("select[name=mes]").val(),
+                anno: $("select[name=anno]").val()
+            };
+
+            $.getJSON('@Url.Action("Listar", "Cobros")', datos, function (resp) {
+
+                if (!resp.ok) {
+                    alert(resp.mensaje);
+                    return;
+                }
+
+                pintarCobros(resp.data);
+
+            }).fail(function () {
+                alert("No se pudo cargar el listado de cobros.");
+            });
+        }
+
+        // Escapa el texto para evitar que se interprete como HTML.
+        function esc(texto) {
+            return $("<div>").text(texto == null ? "" : texto).html();
+        }
+
+        function pintarCobros(lista) {
+
+            var filas = [];
+
+            $.each(lista, function (i, c) {
+
+                var fila = [c.IdCobro];
+
+                if (esEmpleado) {
+                    fila.push(esc(c.Cliente));
+                }
+
+                fila.push(esc(c.Casa));
+                fila.push(esc(c.Periodo));
+                fila.push(esc(c.Estado));
+                fila.push('<button type="button" class="btn btn-primary btnConsultar" data-id="' +
+                          c.IdCobro + '">Consultar</button>');
+
+                filas.push(fila);
+            });
+
+            tabla.clear().rows.add(filas).draw();
+        }
+
     });
     </script>
 }
