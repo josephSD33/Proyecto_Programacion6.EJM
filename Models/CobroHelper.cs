@@ -42,5 +42,20 @@ namespace Proyecto_Programacion6.Models
             return Math.Round(
                 precioCasa / metrosCuadrados + totalServicios, 2);
         }
+        public static decimal CalcularMontoModificado(
+           decimal precioCasa,
+           decimal metrosCuadrados,
+           IEnumerable<decimal> preciosServicios)
+        {
+            if (metrosCuadrados <= 0)
+                throw new ArgumentException(
+                    "Los metros cuadrados deben ser mayores a cero.");
+
+            decimal totalServicios = preciosServicios.Sum();
+
+            return Math.Round(
+                precioCasa / (metrosCuadrados * 1000)
+                + totalServicios, 2);
+        }
     }
 }

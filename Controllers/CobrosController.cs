@@ -8,6 +8,7 @@ using static DataModels.PviProyectoFinalDBStoredProcedures;
 
 namespace Proyecto_Programacion6.Controllers
 {
+    [ValidarSesion]
     public class CobrosController : Controller
     {
         private const string EstadoPendiente = "Pendiente";
@@ -49,7 +50,7 @@ namespace Proyecto_Programacion6.Controllers
         // RF-002: Consultar cobros.
         public ActionResult Gestionar(int? idCliente, int? mes, int? anno)
         {
-            if (IdSesion() == null) return RedirectToAction("Index", "Authentication");
+            if (IdSesion() == null) return RedirectToAction("Login", "Account");
 
             bool esEmpleado = EsEmpleado();
 
@@ -302,8 +303,7 @@ namespace Proyecto_Programacion6.Controllers
                     if (seleccionados.Count != servicios.Length || servicios.Distinct().Count() != servicios.Length)
                         return Json(new { ok = false, mensaje = "Hay servicios no disponibles o repetidos." });
 
-                    decimal monto = CobroHelper.CalcularMonto(
-                        cobro.PrecioCasa, cobro.MetrosCuadrados, seleccionados.Select(s => s.Precio));
+                    decimal monto = CobroHelper.CalcularMontoModificado(cobro.PrecioCasa,cobro.MetrosCuadrados,seleccionados.Select(s => s.Precio));
 
                     using (var transaccion = db.BeginTransaction())
                     {
@@ -368,27 +368,42 @@ namespace Proyecto_Programacion6.Controllers
         public ActionResult Pagar(int id)
         {
             int? usuario = IdSesion();
-            if (usuario == null) return RedirectToAction("Index", "Authentication");
-            if (!EsEmpleado()) return Volver("No tiene permisos para registrar pagos.");
+
+            if (usuario == null)
+                return RedirectToAction("Login", "Account");
+
+            if (!EsEmpleado())
+                return Volver("No tiene permisos para registrar pagos.");
 
             try
             {
-                using (var db = new PviProyectoFinalDB("MyDatabase"))
-                {
+                using (var db = new PviProyectoFinalDB("MyDatabase"))                {
                     var cobro = db.SpObtenerCobroBase(id).FirstOrDefault();
                     string error = ValidarCobro(cobro);
-                    if (error != null) return Volver(error);
+                    if (error != null)
+                        return Volver(error);
+
+                    // Nueva validación
+                    if (cobro.IdPersona == usuario)
+                        return Volver("No puede pagar un cobro propio.");
 
                     using (var transaccion = db.BeginTransaction())
                     {
-                        db.SpActualizarEstadoCobro(id, EstadoPagado, DateTime.Today);
-                        db.SpInsertarBitacora(TextoBitacora("PAGADO",
-                            "Pago de la casa " + cobro.NombreCasa + ", periodo " +
-                            cobro.Mes + "/" + cobro.Anno), id, usuario);
+                        db.SpActualizarEstadoCobro(
+                            id, EstadoPagado, DateTime.Today);
+
+                        db.SpInsertarBitacora(
+                            TextoBitacora("PAGADO",
+                            "Pago de la casa " + cobro.NombreCasa +
+                            ", periodo " + cobro.Mes + "/" + cobro.Anno),
+                            id, usuario);
+
                         transaccion.Commit();
                     }
                 }
-                return Volver("El pago se registró correctamente.", "success");
+
+                return Volver(
+                    "El pago se registró correctamente.", "success");
             }
             catch (Exception)
             {
