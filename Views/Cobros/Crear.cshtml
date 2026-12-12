@@ -19,16 +19,25 @@
     <div class="form-group">
         <label>Cliente</label>
 
-        @Html.DropDownList(
-                 "idPersona",
-                 clientes,
-                 esEmpleado ? "Seleccione un cliente" : null,
-                 new
-                 {
-                     @class = "form-control",
-                     id = "idPersona",
-                     disabled = esEmpleado ? null : "disabled"
-                 })
+        @if (esEmpleado)
+        {
+            @Html.DropDownList(
+                "idPersona",
+                clientes,
+                "Seleccione un cliente",
+                new { @class = "form-control" })
+        }
+        else
+        {
+            @Html.DropDownList(
+                "idPersona",
+                clientes,
+                new
+                {
+                    @class = "form-control",
+                    disabled = "disabled"
+                })
+        }
     </div>
 
     <div class="form-group">
