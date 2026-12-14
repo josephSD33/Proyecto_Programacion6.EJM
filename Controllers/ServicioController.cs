@@ -140,7 +140,6 @@ namespace Proyecto_Programacion6.Controllers
         public ActionResult Guardar(ServicioModel m)
         {
             string resultado = "";
-
             try
             {
                 if (m.Precio <= 0)
@@ -160,14 +159,19 @@ namespace Proyecto_Programacion6.Controllers
                                 TempData["Aviso"] = "El servicio no puede ser modificado debido a que está inactivo.";
                                 return RedirectToAction("NoModificable");
                             }
+                            int pendientes = db.SpServicioCobrosPendientes(m.Id_servicio).First().Cantidad ?? 0;
 
+                            if (pendientes > 0)
+                            {
+                                TempData["Aviso"] = "El servicio " + actual.Nombre + " no puede ser modificado debido a que existen cobros pendientes asociados al servicio.";
+                                return RedirectToAction("NoModificable");
+                            }
                             db.SpUpdateServicio(m.Id_servicio, m.Descripcion, m.Precio);
                             resultado = "Se ha guardado los datos";
                         }
                         else
                         {
-                            bool existe = db.SpReadServicios()
-                                .Any(s => s.Nombre.Trim().ToLower() == m.Nombre.Trim().ToLower());
+                            bool existe = db.SpReadServicios().Any(s => s.Nombre.Trim().ToLower() == m.Nombre.Trim().ToLower());
 
                             if (existe)
                             {
@@ -182,13 +186,8 @@ namespace Proyecto_Programacion6.Controllers
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                resultado = "No se ha guardado los datos";
-            }
-
+            catch (Exception ex) { resultado = "No se ha guardado los datos"; }
             ViewBag.resultado = resultado;
-
             return View(m);
 
         }
@@ -243,6 +242,21 @@ namespace Proyecto_Programacion6.Controllers
 
             return View(lista);
         }
+
+        [ValidarSesion]
+        public ActionResult NoModificable()
+        {
+            if (TempData["Aviso"] == null)
+            {
+                return RedirectToAction("Index");
+
+            }
+
+            ViewBag.Mensaje = TempData["Aviso"];
+
+            return View();
+        }
+
     }
 
 }

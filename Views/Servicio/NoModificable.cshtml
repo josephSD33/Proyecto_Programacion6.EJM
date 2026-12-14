@@ -1,0 +1,12 @@
+﻿
+@{
+    ViewBag.Title = " No modificable";
+}
+
+<h2>No Modificable</h2>
+
+<h2>No se puede modificar el servicio</h2>
+
+<div class="alert alert-warning">@ViewBag.Mensaje</div>
+
+@Html.ActionLink("Volver", "Index", "Servicio", null, new { @class = "btn btn-primary" })

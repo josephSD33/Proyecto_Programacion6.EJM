@@ -950,3 +950,25 @@ BEGIN
     WHERE id_casa = @id_casa;
 END
 GO
+CREATE PROCEDURE SpServicioCobrosPendientes
+
+    @id_servicio INT
+
+AS
+
+BEGIN
+
+    SELECT COUNT(*) AS Cantidad
+
+    FROM DetalleCobro dc
+
+    INNER JOIN Cobros c ON c.id_cobro = dc.id_cobro
+
+    WHERE dc.id_servicio = @id_servicio
+
+      AND c.estado = 'Pendiente'
+
+END
+
+go
+ 
