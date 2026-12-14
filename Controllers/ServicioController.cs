@@ -11,7 +11,24 @@ using static DataModels.PviProyectoFinalDBStoredProcedures;
 namespace Proyecto_Programacion6.Controllers
 {
     public class ServicioController : Controller
+
     {
+        protected override void OnActionExecuting(
+      ActionExecutingContext context)
+        {
+            base.OnActionExecuting(context);
+
+            if (Session["IdPersona"] == null)
+            {
+                context.Result =
+                    RedirectToAction("Login", "Account");
+            }
+            else if (!object.Equals(Session["EsEmpleado"], true))
+            {
+                context.Result =
+                    RedirectToAction("Gestionar", "Cobros");
+            }
+        }
         [ValidarSesion]
         public ActionResult Index()
         {
