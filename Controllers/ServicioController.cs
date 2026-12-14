@@ -153,13 +153,31 @@ namespace Proyecto_Programacion6.Controllers
                     {
                         if (m.Id_servicio > 0)
                         {
+                            var actual = db.SpReadServicioById(m.Id_servicio).ToList().FirstOrDefault();
+
+                            if (actual == null || actual.Estado == false)
+                            {
+                                TempData["Aviso"] = "El servicio no puede ser modificado debido a que está inactivo.";
+                                return RedirectToAction("NoModificable");
+                            }
+
                             db.SpUpdateServicio(m.Id_servicio, m.Descripcion, m.Precio);
                             resultado = "Se ha guardado los datos";
                         }
                         else
                         {
-                            db.SpInsertServicio(m.Nombre, m.Descripcion, m.Precio, m.Id_categoria);
-                            resultado = "Se ha guardado los datos";
+                            bool existe = db.SpReadServicios()
+                                .Any(s => s.Nombre.Trim().ToLower() == m.Nombre.Trim().ToLower());
+
+                            if (existe)
+                            {
+                                resultado = "Ya existe un servicio con el nombre " + m.Nombre;
+                            }
+                            else
+                            {
+                                db.SpInsertServicio(m.Nombre, m.Descripcion, m.Precio, m.Id_categoria);
+                                resultado = "Se ha guardado los datos";
+                            }
                         }
                     }
                 }
@@ -172,6 +190,7 @@ namespace Proyecto_Programacion6.Controllers
             ViewBag.resultado = resultado;
 
             return View(m);
+
         }
 
         [ValidarSesion]
@@ -227,3 +246,5 @@ namespace Proyecto_Programacion6.Controllers
     }
 
 }
+
+//Prueba
