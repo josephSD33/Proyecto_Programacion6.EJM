@@ -30,7 +30,7 @@ namespace Proyecto_Programacion6.Controllers
         {
             if (cobro == null) return "No se encontró el cobro.";
             if (cobro.Estado != EstadoPendiente) return "Solo se pueden modificar cobros pendientes.";
-            if (!CobroHelper.PeriodoFuturo(cobro.Mes, cobro.Anno)) return "No se permite editar, eliminar o pagar cobros de periodos anteriores o iguales al actual.";
+            if (!CobroHelper.PeriodoFuturo(cobro.Mes, cobro.Anno)) return "El periodo del cobro ya no se puede modificar.";
             return null;
         }
 

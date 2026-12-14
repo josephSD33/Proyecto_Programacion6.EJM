@@ -122,7 +122,6 @@ else
 
         var tabla = $("#tablaCobros").DataTable({
             data: [],
-            order: esEmpleado ? [[0, "desc"]] : [],
             columnDefs: [{ orderable: false, targets: -1 }],
             language: {
                 emptyTable: "No hay cobros para mostrar.",
